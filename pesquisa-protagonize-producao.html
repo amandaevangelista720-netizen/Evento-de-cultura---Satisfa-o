@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesquisa de Satisfação — Evento de Cultura Protagonize</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  /* Bronova — fonte display da Protagonize. Fallback: Exo 2 700 (semelhança visual razoável) */
+  @font-face {
+    font-family: 'Bronova';
+    src: local('Bronova'), local('Bronova-Regular');
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Bronova';
+    src: local('Bronova Bold'), local('Bronova-Bold');
+    font-weight: 700;
+    font-display: swap;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    /* Cores da marca extraídas do PDF de onboarding */
+    --laranja: #C04A22;
+    --laranja-dark: #9F3D1B;
+    --laranja-soft: #F3E6DF;
+    --azul: #1F3349;
+    --azul-dark: #14253A;
+    --azul-soft: #E8ECF2;
+
+    --bg: #FFFFFF;
+    --bg-soft: #F8F6F3;
+    --white: #FFFFFF;
+    --border: #E4DED5;
+    --border-soft: #F0EBE3;
+
+    --text-dark: #1F3349;
+    --text-mid: #4A5A75;
+    --text-muted: #8A95A8;
+
+    --green: #2E7D50;
+    --amber: #C8910A;
+    --red: #C0392B;
+
+    --display: 'Bronova', 'Exo 2', sans-serif;
+    --body: 'Exo 2', sans-serif;
+  }
+
+  body {
+    font-family: var(--body);
+    background: var(--bg);
+    color: var(--text-dark);
+    min-height: 100vh;
+    font-weight: 400;
+  }
+
+  /* ══════════════════════════════
+     NAV
+  ══════════════════════════════ */
+  .nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-brand-text-wrap {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+  .nav-name {
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--laranja);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .nav-name::after {
+    content: '™';
+    font-size: 8px;
+    vertical-align: super;
+    margin-left: 2px;
+  }
+  .nav-tagline {
+    font-family: var(--body);
+    font-size: 9px;
+    color: var(--azul);
+    margin-top: 2px;
+    letter-spacing: 0.04em;
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .nav-painel-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 18px;
+    font-family: var(--body);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-painel-btn:hover {
+    background: var(--azul);
+    color: var(--white);
+    border-color: var(--azul);
+  }
+  .lock-badge {
+    font-size: 10px;
+    color: var(--green);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  /* ══════════════════════════════
+     VIEWS
+  ══════════════════════════════ */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ══════════════════════════════
+     MODAL DE SENHA
+  ══════════════════════════════ */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(31, 51, 73, 0.6);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal-box {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 2.5rem 2rem 2rem;
+    width: 100%;
+    max-width: 380px;
+    margin: 1rem;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(31, 51, 73, 0.2);
+  }
+  .modal-wordmark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 1.25rem;
+    line-height: 1;
+  }
+  .modal-wordmark-text {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--laranja);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    position: relative;
+  }
+  .modal-wordmark-text::after {
+    content: '™';
+    font-size: 9px;
+    vertical-align: super;
+    margin-left: 2px;
+    font-weight: 600;
+  }
+  .modal-wordmark-tag {
+    font-family: var(--body);
+    font-size: 11px;
+    color: var(--azul);
+    margin-top: 4px;
+    letter-spacing: 0.04em;
+    font-style: italic;
+    font-weight: 400;
+  }
+  .modal-title {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--azul);
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+  .modal-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.75rem;
+  }
+  .modal-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-soft);
+    font-family: var(--body);
+    font-size: 14px;
+    color: var(--text-dark);
+    outline: none;
+    text-align: center;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+    transition: all 0.2s;
+  }
+  .modal-input:focus {
+    border-color: var(--laranja);
+    background: var(--white);
+  }
+  .modal-input.error {
+    border-color: var(--red);
+    animation: shake 0.4s;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .modal-error {
+    font-size: 11px;
+    color: var(--red);
+    font-weight: 500;
+    height: 16px;
+    margin-bottom: 12px;
+  }
+  .modal-btn {
+    width: 100%;
+    background: var(--laranja);
+    color: var(--white);
+    font-family: var(--display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 8px;
+    padding: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-bottom: 0.75rem;
+  }
+  .modal-btn:hover { background: var(--laranja-dark); }
+  .modal-cancel {
+    background: none;
+    border: none;
+    font-family: var(--body);
+    font-size: 11px;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+  .modal-cancel:hover { color: var(--text-dark); }
+
+  /* ══════════════════════════════
+     FORMULÁRIO
+  ══════════════════════════════ */
+  .form-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 4rem;
+  }
+  .form-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+  .form-wordmark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 2.5rem;
+    line-height: 1;
+  }
+  .form-wordmark-text {
+    font-family: var(--display);
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--laranja);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    position: relative;
+  }
+  .form-wordmark-text::after {
+    content: '™';
+    font-size: 11px;
+    vertical-align: super;
+    margin-left: 2px;
+    font-weight: 600;
+  }
+  .form-wordmark-tag {
+    font-family: var(--body);
+    font-size: 13px;
+    color: var(--azul);
+    margin-top: 5px;
+    letter-spacing: 0.04em;
+    font-style: italic;
+    font-weight: 400;
+  }
+  .form-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+    color: var(--laranja);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .form-title {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--azul);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin-bottom: 8px;
+  }
+  .form-title em {
+    font-style: normal;
+    color: var(--laranja);
+    font-weight: 700;
+  }
+  .form-intro {
+    font-size: 14px;
+    color: var(--text-mid);
+    line-height: 1.7;
+    font-weight: 400;
+    max-width: 480px;
+    margin: 1rem auto 0;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .progress-info {
+    font-size: 12px;
+    color: var(--text-mid);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .progress-info strong { color: var(--laranja); font-weight: 700; }
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--laranja), #E37A40);
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Question card */
+  .q-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 0.85rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .q-card.answered {
+    border-color: var(--laranja);
+    box-shadow: 0 0 0 3px rgba(192, 74, 34, 0.08);
+  }
+  .q-num {
+    font-family: var(--display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--laranja);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .q-label {
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--azul);
+    margin-bottom: 1.2rem;
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+  }
+
+  .scale-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .scale-btn {
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-soft);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-mid);
+    cursor: pointer;
+    font-family: var(--body);
+    transition: all 0.2s;
+    font-variant-numeric: tabular-nums;
+  }
+  .scale-btn:hover {
+    background: var(--white);
+    border-color: var(--laranja);
+    color: var(--azul);
+    transform: translateY(-2px);
+  }
+  .scale-btn.sel-red    { background: var(--red);   border-color: var(--red);   color: #fff; transform: translateY(-2px); }
+  .scale-btn.sel-amber  { background: var(--amber); border-color: var(--amber); color: #fff; transform: translateY(-2px); }
+  .scale-btn.sel-green  { background: var(--green); border-color: var(--green); color: #fff; transform: translateY(-2px); }
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .q-textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-soft);
+    font-family: var(--body);
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-dark);
+    padding: 12px 14px;
+    resize: vertical;
+    min-height: 100px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    line-height: 1.5;
+  }
+  .q-textarea:focus {
+    border-color: var(--laranja);
+    background: var(--white);
+  }
+
+  .submit-wrap {
+    text-align: center;
+    margin-top: 1.75rem;
+  }
+  .submit-btn {
+    background: var(--laranja);
+    color: var(--white);
+    font-family: var(--display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 8px;
+    padding: 15px 48px;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 4px 14px rgba(192, 74, 34, 0.25);
+  }
+  .submit-btn:hover:not(:disabled) {
+    background: var(--laranja-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(192, 74, 34, 0.35);
+  }
+  .submit-btn:disabled {
+    background: var(--text-muted);
+    cursor: not-allowed;
+    box-shadow: none;
+    opacity: 0.6;
+  }
+  .submit-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    font-weight: 500;
+  }
+
+  /* Thanks */
+  .thanks {
+    display: none;
+    text-align: center;
+    padding: 3.5rem 1.5rem;
+  }
+  .thanks-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #e8f2eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+  }
+  .thanks h2 {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--azul);
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.01em;
+  }
+  .thanks h2 em {
+    font-style: normal;
+    color: var(--laranja);
+  }
+  .thanks p {
+    font-size: 14px;
+    color: var(--text-mid);
+    line-height: 1.7;
+    font-weight: 400;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  .thanks .brand-small {
+    margin-top: 1.75rem;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* ══════════════════════════════
+     DASHBOARD
+  ══════════════════════════════ */
+  .db-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+  .db-topbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .db-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .db-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    color: var(--laranja);
+    text-transform: uppercase;
+  }
+  .db-heading {
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--azul);
+    letter-spacing: -0.02em;
+  }
+  .db-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+  .db-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .db-action-btn {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-family: var(--body);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .db-action-btn:hover {
+    border-color: var(--laranja);
+    color: var(--laranja);
+  }
+
+  /* Estado vazio do dashboard */
+  .empty-dash {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 4rem 2rem;
+    text-align: center;
+    max-width: 520px;
+    margin: 1.5rem auto 0;
+  }
+  .empty-dash-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--laranja-soft);
+    color: var(--laranja);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.25rem;
+  }
+  .empty-dash-title {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--azul);
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+  .empty-dash-text {
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.6;
+    font-weight: 400;
+    margin-bottom: 1.75rem;
+    max-width: 380px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .empty-dash-btn {
+    background: var(--laranja);
+    color: var(--white);
+    font-family: var(--display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .empty-dash-btn:hover {
+    background: var(--laranja-dark);
+    transform: translateY(-1px);
+  }
+
+  /* Metric grid */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.25rem;
+  }
+  .metric-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--metric-color, var(--laranja));
+  }
+  .metric-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .metric-value {
+    font-family: var(--display);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--azul);
+    font-variant-numeric: tabular-nums;
+  }
+  .metric-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  .mv-green { color: var(--green); }
+  .mv-amber { color: var(--amber); }
+  .mv-red { color: var(--red); }
+  .mv-neutral { color: var(--azul); }
+
+  .chart-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1rem;
+  }
+  .chart-title {
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--azul);
+    margin-bottom: 4px;
+    letter-spacing: -0.005em;
+  }
+  .chart-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 1.25rem;
+    font-weight: 500;
+  }
+
+  /* Two column */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  @media (max-width: 820px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  /* NPS bar */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-mid);
+    font-weight: 500;
+  }
+  .leg-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .nps-bar {
+    display: flex;
+    border-radius: 8px;
+    overflow: hidden;
+    height: 36px;
+    margin: 8px 0 6px;
+  }
+  .nps-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 0;
+    font-family: var(--display);
+  }
+  .nps-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* Average bars */
+  .avg-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .avg-row:last-child { margin-bottom: 0; }
+  .avg-q {
+    font-size: 12px;
+    color: var(--text-mid);
+    font-weight: 500;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.3;
+  }
+  .avg-q .num {
+    display: inline-block;
+    background: rgba(192, 74, 34, 0.1);
+    color: var(--laranja);
+    font-weight: 700;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-right: 8px;
+    font-family: var(--display);
+  }
+  .avg-bar-bg {
+    width: 130px;
+    height: 8px;
+    background: var(--border-soft);
+    border-radius: 4px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .avg-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .avg-score {
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--azul);
+    min-width: 32px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Distribution */
+  .distribution {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 180px;
+    padding: 20px 0 0;
+  }
+  .dist-bar {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+    position: relative;
+  }
+  .dist-bar-fill {
+    width: 100%;
+    border-radius: 6px 6px 0 0;
+    min-height: 4px;
+    transition: height 1s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+  .dist-bar-count {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--display);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--azul);
+  }
+  .dist-bar-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Comments */
+  .comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding-right: 6px;
+  }
+  .comments-list::-webkit-scrollbar { width: 5px; }
+  .comments-list::-webkit-scrollbar-track { background: var(--bg-soft); border-radius: 3px; }
+  .comments-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .comment-item {
+    background: var(--bg-soft);
+    border-left: 3px solid var(--laranja);
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.5;
+    font-weight: 400;
+  }
+  .comment-date {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .empty-state-title {
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--azul);
+    margin-bottom: 6px;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .nav { padding: 0 1rem; }
+    .form-wrap { padding: 2rem 1rem 3rem; }
+    .form-title { font-size: 24px; }
+    .q-card { padding: 1.25rem 1.25rem; border-radius: 10px; }
+    .q-label { font-size: 15px; }
+    .scale-btn { width: 36px; height: 36px; font-size: 13px; }
+    .db-wrap { padding: 2rem 1rem 3rem; }
+    .db-heading { font-size: 22px; }
+    .chart-card { padding: 1.25rem; }
+    .metric-value { font-size: 26px; }
+    .nav-tagline { display: none; }
+  }
+  @media (max-width: 420px) {
+    .scale-row { gap: 4px; }
+    .scale-btn { width: 32px; height: 32px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ MODAL DE SENHA ══════════════ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-wordmark">
+      <span class="modal-wordmark-text">protagonize</span>
+      <span class="modal-wordmark-tag">gente e gestão</span>
+    </div>
+    <div class="modal-title">Acesso restrito</div>
+    <div class="modal-sub">Painel de Resultados</div>
+    <input
+      class="modal-input"
+      type="password"
+      id="senhaInput"
+      placeholder="Digite a senha"
+      autocomplete="off"
+      onkeydown="if(event.key==='Enter') confirmarSenha()"
+    >
+    <div class="modal-error" id="senhaErro"></div>
+    <button class="modal-btn" onclick="confirmarSenha()">Acessar painel</button>
+    <button class="modal-cancel" onclick="fecharModal()">Cancelar</button>
+  </div>
+</div>
+
+<!-- ══════════════ NAV ══════════════ -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-brand-text-wrap">
+      <span class="nav-name">protagonize</span>
+      <span class="nav-tagline">gente e gestão</span>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;">
+    <span class="lock-badge" id="lockBadge" style="display:none;">● Painel desbloqueado</span>
+    <button class="nav-painel-btn" id="painelBtn" onclick="alternarView()">Painel</button>
+  </div>
+</nav>
+
+<!-- ══════════════ VIEW: FORMULÁRIO ══════════════ -->
+<div id="view-form" class="view active">
+  <div class="form-wrap">
+    <div class="form-header">
+      <div class="form-wordmark">
+        <span class="form-wordmark-text">protagonize</span>
+        <span class="form-wordmark-tag">gente e gestão</span>
+      </div>
+      <h1 class="form-title">Como foi o nosso<br><em>evento de cultura</em>?</h1>
+      <p class="form-intro">
+        Sua avaliação nos ajuda a construir experiências cada vez melhores. Responda em uma escala de 0 a 10 — leva cerca de 2 minutos. <strong>Respostas anônimas.</strong>
+      </p>
+    </div>
+
+    <div id="formArea">
+
+      <div class="progress-wrap">
+        <div class="progress-info"><strong id="answered-count">0</strong>/10 respondidas</div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+
+      <div id="questions-container"></div>
+
+      <div class="q-card">
+        <span class="q-num">11 · Opcional</span>
+        <div class="q-label">Comentários, sugestões ou destaques</div>
+        <textarea class="q-textarea" id="fComment" placeholder="Compartilhe o que mais te marcou ou o que podemos melhorar..."></textarea>
+      </div>
+
+      <div class="submit-wrap">
+        <button class="submit-btn" id="submitBtn" onclick="submitForm()" disabled>Enviar avaliação</button>
+        <div class="submit-hint" id="submitHint">Responda todas as perguntas para enviar</div>
+      </div>
+    </div>
+
+    <div class="thanks" id="thanksArea">
+      <div class="thanks-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+          <path d="M5 13l4 4L19 7" stroke="#2e7d50" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>Obrigado pela sua <em>participação</em></h2>
+      <p>Sua avaliação foi registrada com sucesso.<br>Cada feedback nos aproxima de uma cultura mais forte e de eventos cada vez melhores.</p>
+      <div class="brand-small">Protagonize · Gente e Gestão</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ VIEW: DASHBOARD ══════════════ -->
+<div id="view-dash" class="view">
+  <div class="db-wrap">
+
+    <div class="db-topbar">
+      <div class="db-titles">
+        <div class="db-eyebrow">Pesquisa de Satisfação</div>
+        <div class="db-heading">Painel de Resultados</div>
+        <div class="db-meta" id="dbMeta">0 respostas</div>
+      </div>
+      <div class="db-actions">
+        <button class="db-action-btn" onclick="exportarCSV()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Exportar CSV
+        </button>
+        <button class="db-action-btn" onclick="sair()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Sair
+        </button>
+      </div>
+    </div>
+
+    <!-- Estado vazio (sem respostas) -->
+    <div id="emptyDash" class="empty-dash" style="display:none;">
+      <div class="empty-dash-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"/>
+          <path d="M7 14l4-4 4 4 5-5"/>
+        </svg>
+      </div>
+      <div class="empty-dash-title">Aguardando as primeiras respostas</div>
+      <div class="empty-dash-text">
+        Os resultados aparecerão aqui automaticamente assim que os participantes começarem a responder a pesquisa. Compartilhe o link com seu time para começar a coletar feedback.
+      </div>
+      <button class="empty-dash-btn" onclick="mostrarForm()">
+        Ver formulário da pesquisa
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M13 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Conteúdo do dashboard (mostrado apenas quando há respostas) -->
+    <div id="dashContent" style="display:none;">
+
+    <!-- Métricas KPI -->
+    <div class="metric-grid">
+      <div class="metric-card" style="--metric-color: var(--laranja);">
+        <div class="metric-label">Total de respostas</div>
+        <div class="metric-value mv-neutral" id="totalResp">0</div>
+        <div class="metric-sub">participantes</div>
+      </div>
+      <div class="metric-card" style="--metric-color: var(--azul);">
+        <div class="metric-label">Média geral</div>
+        <div class="metric-value" id="avgGeneral">—</div>
+        <div class="metric-sub">de 10</div>
+      </div>
+      <div class="metric-card" style="--metric-color: var(--azul);">
+        <div class="metric-label">Satisfação geral</div>
+        <div class="metric-value" id="satGeneral">—</div>
+        <div class="metric-sub">pergunta 10</div>
+      </div>
+      <div class="metric-card" style="--metric-color: var(--green);">
+        <div class="metric-label">NPS Score</div>
+        <div class="metric-value" id="npsScore">—</div>
+        <div class="metric-sub" id="npsClass">Sem dados</div>
+      </div>
+      <div class="metric-card" style="--metric-color: var(--green);">
+        <div class="metric-label">Promotores</div>
+        <div class="metric-value mv-green" id="promCount">0</div>
+        <div class="metric-sub" id="promPct">—%</div>
+      </div>
+      <div class="metric-card" style="--metric-color: var(--amber);">
+        <div class="metric-label">Neutros</div>
+        <div class="metric-value mv-amber" id="neutCount">0</div>
+        <div class="metric-sub" id="neutPct">—%</div>
+      </div>
+      <div class="metric-card" style="--metric-color: var(--red);">
+        <div class="metric-label">Detratores</div>
+        <div class="metric-value mv-red" id="detCount">0</div>
+        <div class="metric-sub" id="detPct">—%</div>
+      </div>
+    </div>
+
+    <!-- NPS Bar -->
+    <div class="chart-card">
+      <div class="chart-title">Distribuição NPS</div>
+      <div class="chart-sub">Baseado na pergunta 10 — satisfação geral com o evento</div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#C0392B;"></div>Detratores (0–6)</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#C8910A;"></div>Neutros (7–8)</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#2E7D50;"></div>Promotores (9–10)</div>
+      </div>
+      <div class="nps-bar">
+        <div class="nps-seg" id="barDet" style="background:#C0392B;width:0%;"></div>
+        <div class="nps-seg" id="barNeut" style="background:#C8910A;width:0%;"></div>
+        <div class="nps-seg" id="barProm" style="background:#2E7D50;width:0%;"></div>
+      </div>
+      <div class="nps-labels"><span>Detratores</span><span>Neutros</span><span>Promotores</span></div>
+    </div>
+
+    <!-- Two columns: Distribution + Chart dim -->
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-title">Distribuição de notas</div>
+        <div class="chart-sub">Frequência geral de cada nota (0 a 10)</div>
+        <div class="distribution" id="distribution"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Média por dimensão</div>
+        <div class="chart-sub">Agrupamento temático das perguntas</div>
+        <div style="position:relative;height:200px;">
+          <canvas id="chartDim" role="img" aria-label="Média por dimensão"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Average bars by question -->
+    <div class="chart-card">
+      <div class="chart-title">Média por pergunta</div>
+      <div class="chart-sub">Todas as 10 perguntas da pesquisa</div>
+      <div id="avgBars">
+        <div class="empty-state">
+          <div class="empty-state-title">Sem dados</div>
+          Nenhuma resposta registrada ainda.
+        </div>
+      </div>
+    </div>
+
+    <!-- Comments -->
+    <div class="chart-card">
+      <div class="chart-title">Comentários e sugestões</div>
+      <div class="chart-sub" id="commentsCount">0 comentários recebidos</div>
+      <div class="comments-list" id="commentsList">
+        <div class="empty-state">Nenhum comentário ainda.</div>
+      </div>
+    </div>
+
+    </div><!-- fim #dashContent -->
+
+  </div>
+</div>
+
+<script>
+  // ════════════════════════════════
+  //  CONFIG
+  // ════════════════════════════════
+  const SENHA_PAINEL = "voaprotagonista!";
+  const STORAGE_KEY = "protagonize_respostas";
+  const SESSION_KEY = "protagonize_dash_auth";
+
+  const PERGUNTAS = [
+    "Como você avalia a clareza das informações apresentadas na reunião de resultados?",
+    "O conteúdo apresentado foi relevante para o seu dia a dia?",
+    "Como você avalia a didática e a comunicação dos apresentadores?",
+    "Como você avalia as atividades da parte de cultura?",
+    "As atividades propostas reforçaram os valores e a cultura da Protagonize?",
+    "O quanto você se sentiu engajado(a) durante o evento?",
+    "O tempo total gasto no evento foi adequado?",
+    "Como você avalia o cumprimento da programação e horários?",
+    "O quanto o evento atendeu às suas expectativas?",
+    "Qual sua satisfação com o evento como um todo?"
+  ];
+  const PERGUNTAS_CURTAS = [
+    "Clareza das informações",
+    "Relevância do conteúdo",
+    "Didática dos apresentadores",
+    "Atividades de cultura",
+    "Reforço dos valores",
+    "Engajamento",
+    "Adequação do tempo",
+    "Cumprimento da programação",
+    "Atendimento às expectativas",
+    "Satisfação geral"
+  ];
+
+  let autenticado = sessionStorage.getItem(SESSION_KEY) === 'true';
+  let chartDim = null;
+  const formAnswers = {};
+
+  // ════════════════════════════════
+  //  MODAL / NAVEGAÇÃO
+  // ════════════════════════════════
+  function alternarView() {
+    if (document.getElementById('view-dash').classList.contains('active')) {
+      // Já está no dashboard, volta para o formulário
+      mostrarForm();
+    } else {
+      // Está no formulário, tenta abrir o painel
+      if (autenticado) {
+        mostrarPainel();
+      } else {
+        abrirModal();
+      }
+    }
+  }
+
+  function abrirModal() {
+    document.getElementById('modalOverlay').classList.add('open');
+    setTimeout(() => document.getElementById('senhaInput').focus(), 100);
+  }
+
+  function fecharModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.getElementById('senhaInput').value = '';
+    document.getElementById('senhaErro').textContent = '';
+    document.getElementById('senhaInput').classList.remove('error');
+  }
+
+  function confirmarSenha() {
+    const val = document.getElementById('senhaInput').value;
+    if (val === SENHA_PAINEL) {
+      autenticado = true;
+      sessionStorage.setItem(SESSION_KEY, 'true');
+      fecharModal();
+      mostrarPainel();
+    } else {
+      document.getElementById('senhaErro').textContent = 'Senha incorreta. Tente novamente.';
+      document.getElementById('senhaInput').classList.add('error');
+      document.getElementById('senhaInput').value = '';
+      setTimeout(() => {
+        document.getElementById('senhaInput').classList.remove('error');
+        document.getElementById('senhaInput').focus();
+      }, 400);
+    }
+  }
+
+  function mostrarPainel() {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-dash').classList.add('active');
+    document.getElementById('lockBadge').style.display = 'inline';
+    document.getElementById('painelBtn').textContent = 'Pesquisa';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    renderDash();
+  }
+
+  function mostrarForm() {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-form').classList.add('active');
+    document.getElementById('painelBtn').textContent = 'Painel';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function sair() {
+    sessionStorage.removeItem(SESSION_KEY);
+    autenticado = false;
+    document.getElementById('lockBadge').style.display = 'none';
+    mostrarForm();
+  }
+
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) fecharModal();
+  });
+
+  // Se já estiver autenticado, mostra badge
+  if (autenticado) {
+    document.getElementById('lockBadge').style.display = 'inline';
+  }
+
+  // ════════════════════════════════
+  //  FORMULÁRIO
+  // ════════════════════════════════
+  function scaleColor(v) {
+    return v <= 6 ? 'sel-red' : v <= 8 ? 'sel-amber' : 'sel-green';
+  }
+
+  function renderQuestions() {
+    const container = document.getElementById('questions-container');
+    container.innerHTML = '';
+    PERGUNTAS.forEach((q, i) => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      card.id = `qcard-${i}`;
+      card.innerHTML = `
+        <span class="q-num">${String(i + 1).padStart(2, '0')}</span>
+        <div class="q-label">${q}</div>
+        <div class="scale-row" id="fq${i}"></div>
+        <div class="scale-labels"><span>Muito insatisfeito</span><span>Totalmente satisfeito</span></div>
+      `;
+      container.appendChild(card);
+
+      const scaleEl = card.querySelector(`#fq${i}`);
+      for (let n = 0; n <= 10; n++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'scale-btn';
+        btn.textContent = n;
+        btn.onclick = () => {
+          scaleEl.querySelectorAll('.scale-btn').forEach(b => b.className = 'scale-btn');
+          btn.className = 'scale-btn ' + scaleColor(n);
+          formAnswers[i] = n;
+          card.classList.add('answered');
+          updateProgress();
+        };
+        scaleEl.appendChild(btn);
+      }
+    });
+  }
+
+  function updateProgress() {
+    const answered = Object.keys(formAnswers).length;
+    const percent = (answered / PERGUNTAS.length) * 100;
+    document.getElementById('progress-fill').style.width = percent + '%';
+    document.getElementById('answered-count').textContent = answered;
+
+    const submitBtn = document.getElementById('submitBtn');
+    const hint = document.getElementById('submitHint');
+    if (answered === PERGUNTAS.length) {
+      submitBtn.disabled = false;
+      hint.textContent = 'Tudo pronto para envio';
+    } else {
+      submitBtn.disabled = true;
+      const faltam = PERGUNTAS.length - answered;
+      hint.textContent = `Faltam ${faltam} ${faltam === 1 ? 'pergunta' : 'perguntas'} para enviar`;
+    }
+  }
+
+  function submitForm() {
+    if (Object.keys(formAnswers).length < PERGUNTAS.length) return;
+
+    const payload = {
+      respostas: { ...formAnswers },
+      comentario: document.getElementById('fComment').value.trim(),
+      enviado_em: new Date().toISOString()
+    };
+
+    try {
+      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      stored.push(payload);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+    } catch (err) {
+      console.error('Erro ao salvar:', err);
+    }
+
+    document.getElementById('formArea').style.display = 'none';
+    document.getElementById('thanksArea').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  renderQuestions();
+
+  // ════════════════════════════════
+  //  DASHBOARD — DADOS
+  // ════════════════════════════════
+  function loadData() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  function renderEmptyState() {
+    document.getElementById('dashContent').style.display = 'none';
+    const empty = document.getElementById('emptyDash');
+    empty.style.display = 'block';
+    document.getElementById('dbMeta').textContent = '0 respostas · Aguardando dados';
+  }
+
+  function classify(v) { return v >= 9 ? 'p' : v >= 7 ? 'n' : 'd'; }
+  function npsClassLabel(s) {
+    return s >= 75 ? 'Excelente' : s >= 50 ? 'Muito bom' : s >= 0 ? 'Razoável' : 'Crítico';
+  }
+
+  function renderDash() {
+    const data = loadData();
+
+    // Sem respostas: exibe estado vazio
+    if (data.length === 0) {
+      renderEmptyState();
+      return;
+    }
+
+    // Esconde estado vazio (se estava ativo) e mostra conteúdo
+    document.getElementById('emptyDash').style.display = 'none';
+    document.getElementById('dashContent').style.display = 'block';
+
+    const n = data.length;
+    document.getElementById('dbMeta').textContent = `${n} resposta${n !== 1 ? 's' : ''} · Atualizado agora`;
+    document.getElementById('totalResp').textContent = n;
+
+    // Médias por pergunta
+    const avgs = PERGUNTAS.map((_, i) => {
+      const vals = data.map(r => Number(r.respostas[i] || 0));
+      return +(vals.reduce((a, b) => a + b, 0) / n).toFixed(1);
+    });
+    const allValues = [];
+    data.forEach(r => Object.values(r.respostas).forEach(v => allValues.push(Number(v))));
+    const avgGeneral = +(allValues.reduce((a, b) => a + b, 0) / allValues.length).toFixed(1);
+    const avgSat = avgs[9];
+
+    document.getElementById('avgGeneral').textContent = avgGeneral.toFixed(1);
+    document.getElementById('avgGeneral').className = 'metric-value ' + (avgGeneral >= 8 ? 'mv-green' : avgGeneral >= 6 ? 'mv-amber' : 'mv-red');
+    document.getElementById('satGeneral').textContent = avgSat.toFixed(1);
+    document.getElementById('satGeneral').className = 'metric-value ' + (avgSat >= 8 ? 'mv-green' : avgSat >= 6 ? 'mv-amber' : 'mv-red');
+
+    // NPS na pergunta 10
+    const notasSat = data.map(r => Number(r.respostas[9] || 0));
+    const prom = notasSat.filter(v => v >= 9).length;
+    const det = notasSat.filter(v => v <= 6).length;
+    const neut = n - prom - det;
+    const nps = Math.round((prom / n - det / n) * 100);
+
+    const npsEl = document.getElementById('npsScore');
+    npsEl.textContent = (nps >= 0 ? '+' : '') + nps;
+    npsEl.className = 'metric-value ' + (nps >= 50 ? 'mv-green' : nps >= 0 ? 'mv-amber' : 'mv-red');
+    document.getElementById('npsClass').textContent = npsClassLabel(nps);
+
+    document.getElementById('promCount').textContent = prom;
+    document.getElementById('neutCount').textContent = neut;
+    document.getElementById('detCount').textContent = det;
+    document.getElementById('promPct').textContent = Math.round(prom / n * 100) + '%';
+    document.getElementById('neutPct').textContent = Math.round(neut / n * 100) + '%';
+    document.getElementById('detPct').textContent = Math.round(det / n * 100) + '%';
+
+    // NPS Bar
+    const pp = Math.round(prom / n * 100);
+    const np = Math.round(neut / n * 100);
+    const dp = 100 - pp - np;
+    setTimeout(() => {
+      ['barDet', 'barNeut', 'barProm'].forEach((id, i) => {
+        const pct = [dp, np, pp][i];
+        const el = document.getElementById(id);
+        el.style.width = pct + '%';
+        el.textContent = pct > 5 ? pct + '%' : '';
+      });
+    }, 100);
+
+    // Distribuição
+    const distCounts = Array(11).fill(0);
+    allValues.forEach(v => distCounts[v]++);
+    const maxDist = Math.max(...distCounts);
+    const distEl = document.getElementById('distribution');
+    distEl.innerHTML = '';
+    const cores = ['#C0392B', '#CC4A26', '#D75B22', '#DD6E25', '#E48530', '#C8910A', '#B5A028', '#9CA632', '#7AAA38', '#4F963E', '#2E7D50'];
+    distCounts.forEach((count, i) => {
+      const height = maxDist > 0 ? (count / maxDist) * 100 : 0;
+      const bar = document.createElement('div');
+      bar.className = 'dist-bar';
+      bar.title = `Nota ${i}: ${count} resposta${count !== 1 ? 's' : ''}`;
+      bar.innerHTML = `
+        <div class="dist-bar-fill" style="height: 0%; background: ${cores[i]};">
+          <span class="dist-bar-count">${count}</span>
+        </div>
+        <div class="dist-bar-label">${i}</div>
+      `;
+      distEl.appendChild(bar);
+      setTimeout(() => {
+        bar.querySelector('.dist-bar-fill').style.height = height + '%';
+      }, 200 + i * 40);
+    });
+
+    // Chart dimensões (agrupamento)
+    if (chartDim) chartDim.destroy();
+    const dimensoes = [
+      { label: 'Reunião', cor: '#1F3349', perguntas: [0, 1, 2] },
+      { label: 'Cultura', cor: '#C04A22', perguntas: [3, 4, 5] },
+      { label: 'Logística', cor: '#4A5A75', perguntas: [6, 7] },
+      { label: 'Geral', cor: '#9F3D1B', perguntas: [8, 9] }
+    ];
+    const dimData = dimensoes.map(d => ({
+      label: d.label,
+      cor: d.cor,
+      value: +(d.perguntas.reduce((s, i) => s + avgs[i], 0) / d.perguntas.length).toFixed(1)
+    }));
+    chartDim = new Chart(document.getElementById('chartDim'), {
+      type: 'bar',
+      data: {
+        labels: dimData.map(d => d.label),
+        datasets: [{
+          data: dimData.map(d => d.value),
+          backgroundColor: dimData.map(d => d.cor),
+          borderRadius: 6,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { size: 11, family: 'Exo 2', weight: '500' }, color: '#4A5A75' } },
+          y: { min: 0, max: 10, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { stepSize: 2, font: { size: 11, family: 'Exo 2' }, color: '#8A95A8' } }
+        }
+      }
+    });
+
+    // Médias por pergunta
+    document.getElementById('avgBars').innerHTML = avgs.map((v, i) => {
+      const cor = v >= 8 ? '#2E7D50' : v >= 6 ? '#C8910A' : '#C0392B';
+      return `
+        <div class="avg-row">
+          <div class="avg-q"><span class="num">${i + 1}</span>${PERGUNTAS_CURTAS[i]}</div>
+          <div class="avg-bar-bg"><div class="avg-bar-fill" style="width: 0%; background: ${cor};" data-target="${v * 10}"></div></div>
+          <div class="avg-score">${v.toFixed(1)}</div>
+        </div>
+      `;
+    }).join('');
+    setTimeout(() => {
+      document.querySelectorAll('#avgBars .avg-bar-fill').forEach(el => {
+        el.style.width = el.dataset.target + '%';
+      });
+    }, 150);
+
+    // Comentários
+    const comentarios = data.filter(r => r.comentario && r.comentario.trim()).map(r => ({
+      texto: r.comentario,
+      data: r.enviado_em
+    }));
+    document.getElementById('commentsCount').textContent =
+      `${comentarios.length} comentário${comentarios.length !== 1 ? 's' : ''} recebido${comentarios.length !== 1 ? 's' : ''}`;
+
+    const list = document.getElementById('commentsList');
+    if (comentarios.length === 0) {
+      list.innerHTML = '<div class="empty-state">Nenhum comentário ainda.</div>';
+    } else {
+      comentarios.sort((a, b) => new Date(b.data) - new Date(a.data));
+      list.innerHTML = comentarios.map(c => {
+        const dataFmt = new Date(c.data).toLocaleString('pt-BR', {
+          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        return `
+          <div class="comment-item">
+            <div>${escapeHtml(c.texto)}</div>
+            <div class="comment-date">${dataFmt}</div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  // ════════════════════════════════
+  //  EXPORTAR CSV
+  // ════════════════════════════════
+  function exportarCSV() {
+    const data = loadData();
+    if (data.length === 0) {
+      alert('Nenhuma resposta registrada para exportar.');
+      return;
+    }
+
+    const headers = ['Data/Hora', ...PERGUNTAS.map((_, i) => `P${i+1}`), 'Comentário'];
+    const rows = data.map(r => [
+      new Date(r.enviado_em).toLocaleString('pt-BR'),
+      ...Array.from({ length: 10 }, (_, i) => r.respostas[i] ?? ''),
+      `"${(r.comentario || '').replace(/"/g, '""')}"`
+    ]);
+    const csv = [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `protagonize-pesquisa-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>
